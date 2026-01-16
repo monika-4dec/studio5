@@ -1,8 +1,8 @@
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, Legend, LineChart, Line } from 'recharts';
-import { parse, format } from 'date-fns';
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, Legend } from 'recharts';
+import { parse } from 'date-fns';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Loader2, Wand2, Lightbulb, AlertTriangle, TrendingUp, SearchX } from 'lucide-react';
@@ -54,8 +54,8 @@ export function DataInsightsClient() {
     setLoadingInsights(false);
   };
 
-  const { claimsByStatus, claimsByType, claimsOverTime } = useMemo(() => {
-    if (!data) return { claimsByStatus: [], claimsByType: [], claimsOverTime: [] };
+  const { claimsByStatus, claimsByType } = useMemo(() => {
+    if (!data) return { claimsByStatus: [], claimsByType: [] };
 
     const statusCounts = data.reduce((acc, row) => {
       const status = row.Status || 'Unknown';
@@ -76,21 +76,10 @@ export function DataInsightsClient() {
       return acc;
     }, {} as Record<string, { totalAmount: number; count: number }>);
     
-    const timeAnalysis = data.reduce((acc, row) => {
-      try {
-        const date = parse(row['Date Filed'], 'yyyy-MM-dd', new Date());
-        const month = format(date, 'yyyy-MM');
-        acc[month] = (acc[month] || 0) + 1;
-      } catch (e) {
-        // Ignore invalid dates
-      }
-      return acc;
-    }, {} as Record<string, number>);
 
     return {
       claimsByStatus: Object.entries(statusCounts).map(([name, value]) => ({ name, value })),
       claimsByType: Object.entries(typeAnalysis).map(([name, { totalAmount, count }]) => ({ name, 'Average Amount': totalAmount / count, 'Number of Claims': count })),
-      claimsOverTime: Object.entries(timeAnalysis).sort(([a], [b]) => a.localeCompare(b)).map(([month, count]) => ({ month, count })),
     };
   }, [data]);
 
@@ -152,30 +141,6 @@ export function DataInsightsClient() {
           </CardContent>
         </Card>
       </div>
-
-      <Card>
-        <CardHeader>
-            <CardTitle>Claims Over Time</CardTitle>
-            <CardDescription>Number of claims filed per month.</CardDescription>
-        </CardHeader>
-        <CardContent>
-            <ResponsiveContainer width="100%" height={300}>
-                <LineChart data={claimsOverTime}>
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                    <XAxis dataKey="month" fontSize={12} tickLine={false} axisLine={false} />
-                    <YAxis fontSize={12} tickLine={false} axisLine={false} />
-                    <Tooltip
-                      contentStyle={{
-                        backgroundColor: 'hsl(var(--card))',
-                        borderColor: 'hsl(var(--border))',
-                      }}
-                    />
-                    <Legend />
-                    <Line type="monotone" dataKey="count" name="Claims Filed" stroke="hsl(var(--primary))" strokeWidth={2} dot={false} />
-                </LineChart>
-            </ResponsiveContainer>
-        </CardContent>
-      </Card>
       
       <Card>
         <CardHeader>
