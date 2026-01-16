@@ -76,12 +76,17 @@ service cloud.firestore {
     /**
      * @description Manages saved account plans. Each user can only access their own plans.
      * @path /accounts/{accountId}
-     * @allow (read, write) A user can read or write a document if their UID matches the `userId` field.
-     *   This rule is what enables the client-side query `where('userId', '==', user.uid)`.
      */
     match /accounts/{accountId} {
-      allow read, write: if request.auth.uid == resource.data.userId 
-                         || request.auth.uid == request.resource.data.userId;
+      // Users can only read their own documents. This rule is what enables the
+      // client-side query `where('userId', '==', user.uid)`.
+      allow read: if request.auth.uid == resource.data.userId;
+
+      // Users can only create documents for themselves.
+      allow create: if request.auth.uid == request.resource.data.userId;
+
+      // Users can only update or delete their own documents.
+      allow update, delete: if request.auth.uid == resource.data.userId;
 
       // -----------------------------------------------------------------------
       // Subcollection: contacts
