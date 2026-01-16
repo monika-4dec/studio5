@@ -13,11 +13,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { Loader2, TrendingUp, Wand2, Save } from 'lucide-react';
+import { Loader2, TrendingUp, Wand2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Skeleton } from '@/components/ui/skeleton';
-import { useFirestore, useUser, addDocumentNonBlocking } from '@/firebase';
-import { collection, serverTimestamp } from 'firebase/firestore';
 
 const formSchema = z.object({
   accountName: z.string().min(3, 'Account name must be at least 3 characters.'),
@@ -32,8 +30,6 @@ export function AccountPlanningClient() {
   const [result, setResult] = useState<GenerateUpsellOpportunitiesOutput | null>(null);
   const [loading, setLoading] = useState(false);
   const { toast } = useToast();
-  const firestore = useFirestore();
-  const { user } = useUser();
 
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
@@ -62,42 +58,6 @@ export function AccountPlanningClient() {
 
     setResult(resultData);
     setLoading(false);
-  };
-  
-  const handleSave = () => {
-    if (!user) {
-      toast({
-        variant: 'destructive',
-        title: 'Authentication Error',
-        description: 'You must be logged in to save a plan.',
-      });
-      return;
-    }
-    if (!firestore) {
-      toast({
-        variant: 'destructive',
-        title: 'Database Error',
-        description: 'Firestore is not available.',
-      });
-      return;
-    }
-
-    const formData = form.getValues();
-    const dataToSave = {
-      ...formData,
-      opportunities: result,
-      userId: user.uid,
-      createdAt: serverTimestamp(),
-      updatedAt: serverTimestamp(),
-    };
-
-    const accountsCollection = collection(firestore, 'accounts');
-    addDocumentNonBlocking(accountsCollection, dataToSave);
-
-    toast({
-      title: 'Plan Saved!',
-      description: 'Your account plan has been saved successfully.',
-    });
   };
 
   const chartData = result?.upsellOpportunities.map(opp => ({
@@ -173,10 +133,6 @@ export function AccountPlanningClient() {
                 <Button type="submit" disabled={loading}>
                   {loading ? <Loader2 className="animate-spin" /> : <Wand2 />}
                   Generate Opportunities
-                </Button>
-                <Button type="button" variant="outline" onClick={handleSave} disabled={!result}>
-                  <Save />
-                  Save Plan
                 </Button>
               </div>
             </form>
