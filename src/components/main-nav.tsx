@@ -6,6 +6,7 @@ import {
   Database,
   FileText,
   LayoutDashboard,
+  PieChart,
   Presentation,
 } from 'lucide-react';
 import { usePathname } from 'next/navigation';
@@ -24,6 +25,7 @@ const navItems = [
   { href: '/operational-visualization', icon: BarChart3, label: 'Operational Viz' },
   { href: '/strategic-plan', icon: FileText, label: 'Strategic Plan' },
   { href: '/dataset-upload', icon: Database, label: 'Dataset Uploader' },
+  { href: '/data-insights', icon: PieChart, label: 'Data Insights' },
 ];
 
 export function MainNav() {
