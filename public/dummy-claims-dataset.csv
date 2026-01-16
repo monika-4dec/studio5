@@ -1,0 +1,9 @@
+claim_id,policy_holder_id,claim_type,claim_amount,status,date_filed,date_processed
+CLM-001,PH-1001,Life,50000,Processed,2023-01-15,2023-02-01
+CLM-002,PH-1002,Annuity,25000,Pending,2023-02-20,
+CLM-003,PH-1003,Life,100000,Processed,2023-03-10,2023-03-25
+CLM-004,PH-1001,Disability,5000,Denied,2023-04-10,2023-04-15
+CLM-005,PH-1004,Life,75000,Pending,2023-05-12,
+CLM-006,PH-1005,Annuity,30000,Processed,2023-06-01,2023-06-20
+CLM-007,PH-1002,Disability,2000,Pending,2023-07-05,
+CLM-008,PH-1006,Life,150000,Processed,2023-08-18,2023-09-01
