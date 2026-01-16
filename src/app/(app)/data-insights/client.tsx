@@ -161,12 +161,17 @@ export function DataInsightsClient() {
         <CardContent>
             <ResponsiveContainer width="100%" height={300}>
                 <LineChart data={claimsOverTime}>
-                    <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis dataKey="month" fontSize={12} />
-                    <YAxis fontSize={12} />
-                    <Tooltip />
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                    <XAxis dataKey="month" fontSize={12} tickLine={false} axisLine={false} />
+                    <YAxis fontSize={12} tickLine={false} axisLine={false} />
+                    <Tooltip
+                      contentStyle={{
+                        backgroundColor: 'hsl(var(--card))',
+                        borderColor: 'hsl(var(--border))',
+                      }}
+                    />
                     <Legend />
-                    <Line type="monotone" dataKey="count" name="Claims Filed" stroke="hsl(var(--primary))" />
+                    <Line type="monotone" dataKey="count" name="Claims Filed" stroke="hsl(var(--primary))" strokeWidth={2} dot={false} />
                 </LineChart>
             </ResponsiveContainer>
         </CardContent>
