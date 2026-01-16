@@ -73,15 +73,22 @@ export function DatasetUploadClient() {
         <CardHeader>
           <CardTitle>Upload Dataset</CardTitle>
           <CardDescription>
-            Select a CSV file to upload and view its contents. This data can be used in other parts of the app.
+            Select a CSV file to upload and view its contents. You can also download a sample dataset to get started.
           </CardDescription>
         </CardHeader>
-        <CardContent className="flex gap-4">
-          <Input type="file" accept=".csv" onChange={handleFileChange} className="max-w-xs" />
-          <Button onClick={handleUpload} disabled={loading || !file}>
-            <Upload className="mr-2 h-4 w-4" />
-            {loading ? 'Parsing...' : 'Upload and Parse'}
-          </Button>
+        <CardContent className="flex flex-col gap-4">
+          <div className="flex items-center gap-4">
+            <Input type="file" accept=".csv" onChange={handleFileChange} className="max-w-xs" />
+            <Button onClick={handleUpload} disabled={loading || !file}>
+              <Upload className="mr-2 h-4 w-4" />
+              {loading ? 'Parsing...' : 'Upload and Parse'}
+            </Button>
+          </div>
+          <div className="text-sm">
+            <a href="/dummy-claims-dataset.csv" download="dummy-claims-dataset.csv" className="text-primary underline">
+              Download sample dataset
+            </a>
+          </div>
         </CardContent>
       </Card>
 
