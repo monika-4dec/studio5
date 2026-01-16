@@ -20,12 +20,12 @@ import {
 
 const navItems = [
   { href: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
-  { href: '/account-planning', icon: Activity, label: 'Account Planning' },
-  { href: '/solution-showcase', icon: Presentation, label: 'Solution Showcase' },
-  { href: '/operational-visualization', icon: BarChart3, label: 'Operational Viz' },
   { href: '/strategic-plan', icon: FileText, label: 'Strategic Plan' },
   { href: '/dataset-upload', icon: Database, label: 'Dataset Uploader' },
   { href: '/data-insights', icon: PieChart, label: 'Data Insights' },
+  { href: '/account-planning', icon: Activity, label: 'Account Planning' },
+  { href: '/solution-showcase', icon: Presentation, label: 'Solution Showcase' },
+  { href: '/operational-visualization', icon: BarChart3, label: 'Operational Viz' },
 ];
 
 export function MainNav() {
