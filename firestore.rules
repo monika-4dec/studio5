@@ -78,15 +78,15 @@ service cloud.firestore {
      * @path /accounts/{accountId}
      */
     match /accounts/{accountId} {
-      // Users can only read their own documents. This rule is what enables the
-      // client-side query `where('userId', '==', user.uid)`.
-      allow read: if request.auth.uid == resource.data.userId;
+      // Users can only read their own documents. The `userId` field must exist on the document
+      // and match the user's UID. This is required for the client-side query to be allowed.
+      allow read: if isSignedIn() && 'userId' in resource.data && resource.data.userId == request.auth.uid;
 
-      // Users can only create documents for themselves.
-      allow create: if request.auth.uid == request.resource.data.userId;
+      // Users can only create documents for themselves, and the `userId` field must be present.
+      allow create: if isSignedIn() && 'userId' in request.resource.data && request.resource.data.userId == request.auth.uid;
 
       // Users can only update or delete their own documents.
-      allow update, delete: if request.auth.uid == resource.data.userId;
+      allow update, delete: if isSignedIn() && 'userId' in resource.data && resource.data.userId == request.auth.uid;
 
       // -----------------------------------------------------------------------
       // Subcollection: contacts
