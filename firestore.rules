@@ -3,29 +3,28 @@
  * @description Firestore Security Rules for the L&A Growth Accelerator application.
  *
  * ## Core Philosophy
- * This ruleset enforces a "Global Authenticated Access" model. Based on the application's
- * design, which includes no user-specific features, any user who has successfully
- * signed in is granted full permission to read and write data across all collections.
- * Access is completely denied to anonymous or unauthenticated users. This model is
- * suitable for internal business applications where all authenticated users are trusted
- * operators.
+ * This ruleset enforces user-specific data access for the `accounts` collection, which
+ * stores saved strategic plans. Any authenticated user can only read and write their
+ * own documents in this collection.
+ * 
+ * For other collections, the model remains "Global Authenticated Access", where any
+ * signed-in user has broad permissions. This is suitable for prototyping but should
+ * be refined to check for parent document ownership.
  *
  * ## Data Structure
  * The data is organized into several top-level collections (`accounts`, `solutions`, `operations`)
  * with associated subcollections for related data (e.g., `/accounts/{accountId}/contacts`).
- * This structure allows for clear, independent security rules for each data entity.
  *
  * ## Key Security Decisions
- * - **Authenticated Access Only**: The primary security boundary is authentication. If a user
- *   is signed in (`request.auth != null`), they are granted access. If not, they are denied.
- * - **No User-Specific Ownership**: Data is not owned by individual users. The rules do not
- *   check for a `userId` or `ownerId` field.
- * - **Relational Integrity**: While data schemas are not strictly enforced (Prototyping Mode),
- *   rules for subcollections do enforce that the parent ID linking field (e.g., `accountId`)
- *   is correctly set on creation and cannot be changed on update. This prevents documents
- *   from becoming "orphaned" or being moved between parent documents.
- * - **Safe Updates & Deletes**: All `update` and `delete` operations require that the document
- *   already exists (`resource != null`), preventing writes to non-existent paths.
+ * - **Authenticated Access Only**: The primary security boundary is authentication.
+ * - **User-Specific Ownership for `accounts`**: Saved plans in the `accounts` collection are
+ *   owned by the user who created them. Rules enforce that a user's UID matches the `userId`
+ *   field in the document. This is CRITICAL for the `...where('userId', '==', user.uid)` query to work.
+ * - **Global Access for other collections**: Other collections (`solutions`, `operations`, and subcollections
+ *   like `contacts`) currently allow any authenticated user to access them. This is a known
+ *   simplification for prototyping and should be tightened in a production app.
+ * - **Relational Integrity**: Rules for subcollections enforce that the parent ID linking field
+ *   (e.g., `accountId`) is correctly set on creation and cannot be changed on update.
  */
 rules_version = '2';
 service cloud.firestore {
@@ -75,32 +74,19 @@ service cloud.firestore {
     // -------------------------------------------------------------------------
 
     /**
-     * @description Manages client accounts. Any authenticated user can manage any account.
+     * @description Manages saved account plans. Each user can only access their own plans.
      * @path /accounts/{accountId}
-     * @allow (get) An authenticated user can read an account document.
-     * @deny (get) An unauthenticated user cannot read any account.
-     * @principle Grants full read/write access to any authenticated user, as there is
-     *   no concept of user-specific data ownership in this model.
+     * @allow (read, write) A user can read or write a document if their UID matches the `userId` field.
+     *   This rule is what enables the client-side query `where('userId', '==', user.uid)`.
      */
     match /accounts/{accountId} {
-      allow get, list: if isSignedIn();
-      allow create: if isSignedIn();
-      allow update, delete: if isSignedIn() && isExistingDoc();
+      allow read, write: if request.auth.uid == resource.data.userId 
+                         || request.auth.uid == request.resource.data.userId;
 
       // -----------------------------------------------------------------------
       // Subcollection: contacts
+      // WARNING: These rules are not secure. Any authenticated user can access any contact.
       // -----------------------------------------------------------------------
-
-      /**
-       * @description Manages contacts associated with a specific account.
-       * @path /accounts/{accountId}/contacts/{contactId}
-       * @allow (create) An authenticated user can create a contact if the contact's
-       *   `accountId` field matches the parent account document ID.
-       * @deny (create) An authenticated user cannot create a contact with a mismatched
-       *   `accountId` field.
-       * @principle Enforces relational integrity by ensuring a contact is always
-       *   linked to its parent account in the path.
-       */
       match /contacts/{contactId} {
         allow get, list: if isSignedIn();
         allow create: if isSignedIn() && hasCorrectParentId('accountId', accountId);
@@ -110,18 +96,8 @@ service cloud.firestore {
       
       // -----------------------------------------------------------------------
       // Subcollection: solutions
+      // WARNING: These rules are not secure. Any authenticated user can access any solution.
       // -----------------------------------------------------------------------
-
-      /**
-       * @description Manages solutions associated with a specific account.
-       * @path /accounts/{accountId}/solutions/{solutionId}
-       * @allow (create) An authenticated user can create a solution if its `accountId`
-       *   field matches the parent account document ID.
-       * @deny (create) An authenticated user cannot create a solution with a mismatched
-       *   `accountId` field.
-       * @principle Enforces relational integrity by ensuring a solution is always
-       *   linked to its parent account in the path.
-       */
       match /solutions/{solutionId} {
         allow get, list: if isSignedIn();
         allow create: if isSignedIn() && hasCorrectParentId('accountId', accountId);
@@ -131,18 +107,8 @@ service cloud.firestore {
 
       // -----------------------------------------------------------------------
       // Subcollection: strategicPlans
+      // WARNING: These rules are not secure. Any authenticated user can access any plan.
       // -----------------------------------------------------------------------
-
-      /**
-       * @description Manages strategic plans generated for a specific account.
-       * @path /accounts/{accountId}/strategicPlans/{strategicPlanId}
-       * @allow (create) An authenticated user can create a plan if its `accountId`
-       *   field matches the parent account document ID.
-       * @deny (update) An authenticated user cannot change the `accountId` of an
-       *   existing plan.
-       * @principle Enforces relational integrity by ensuring a strategic plan is
-       *   always linked to its parent account in the path.
-       */
       match /strategicPlans/{strategicPlanId} {
         allow get, list: if isSignedIn();
         allow create: if isSignedIn() && hasCorrectParentId('accountId', accountId);
@@ -158,12 +124,6 @@ service cloud.firestore {
     /**
      * @description Manages operations related to a specific solution.
      * @path /solutions/{solutionId}/operations/{operationId}
-     * @allow (create) An authenticated user can create an operation if its `solutionId`
-     *   field matches the parent solution document ID.
-     * @deny (update) An authenticated user cannot change the `solutionId` of an
-     *   existing operation.
-     * @principle Enforces relational integrity by ensuring an operation is always
-     *   linked to its parent solution in the path.
      */
     match /solutions/{solutionId}/operations/{operationId} {
         allow get, list: if isSignedIn();
@@ -179,12 +139,6 @@ service cloud.firestore {
     /**
      * @description Manages issues related to a specific operation.
      * @path /operations/{operationId}/issues/{issueId}
-     * @allow (create) An authenticated user can create an issue if its `operationId`
-     *   field matches the parent operation document ID.
-     * @deny (create) An authenticated user cannot create an issue with a mismatched
-     *   `operationId`.
-     * @principle Enforces relational integrity by ensuring an issue is always
-     *   linked to its parent operation in the path.
      */
     match /operations/{operationId}/issues/{issueId} {
         allow get, list: if isSignedIn();
