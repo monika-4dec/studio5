@@ -1,0 +1,345 @@
+{
+  "entities": {
+    "Account": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Account",
+      "type": "object",
+      "description": "Represents a client account managed within the L&A insurance operations.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Account entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the account."
+        },
+        "annualRevenue": {
+          "type": "number",
+          "description": "The account's annual revenue."
+        },
+        "growthTarget": {
+          "type": "number",
+          "description": "The target growth percentage for the account."
+        },
+        "contactIds": {
+          "type": "array",
+          "description": "References to Contacts. (Relationship: Account 1:N Contact)",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "annualRevenue",
+        "growthTarget"
+      ]
+    },
+    "Contact": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Contact",
+      "type": "object",
+      "description": "Represents a contact person associated with an account.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Contact entity."
+        },
+        "accountId": {
+          "type": "string",
+          "description": "Reference to Account. (Relationship: Account 1:N Contact)"
+        },
+        "firstName": {
+          "type": "string",
+          "description": "First name of the contact."
+        },
+        "lastName": {
+          "type": "string",
+          "description": "Last name of the contact."
+        },
+        "email": {
+          "type": "string",
+          "description": "Email address of the contact.",
+          "format": "email"
+        },
+        "jobTitle": {
+          "type": "string",
+          "description": "Job title of the contact."
+        }
+      },
+      "required": [
+        "id",
+        "accountId",
+        "firstName",
+        "lastName",
+        "email",
+        "jobTitle"
+      ]
+    },
+    "Solution": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Solution",
+      "type": "object",
+      "description": "Represents an EXL solution offered to a client.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Solution entity."
+        },
+        "accountId": {
+          "type": "string",
+          "description": "Reference to Account. (Relationship: Account 1:N Solution)"
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the solution."
+        },
+        "description": {
+          "type": "string",
+          "description": "Description of the solution."
+        },
+        "sowDetails": {
+          "type": "string",
+          "description": "Details of the Statement of Work for the solution."
+        }
+      },
+      "required": [
+        "id",
+        "accountId",
+        "name",
+        "description",
+        "sowDetails"
+      ]
+    },
+    "Operation": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Operation",
+      "type": "object",
+      "description": "Represents an operational aspect of the L&A claims management.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Operation entity."
+        },
+        "solutionId": {
+          "type": "string",
+          "description": "Reference to Solution. (Relationship: Solution 1:N Operation)"
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the operation."
+        },
+        "location": {
+          "type": "string",
+          "description": "Location of the operation (e.g., offshore, nearshore)."
+        },
+        "clientSatisfaction": {
+          "type": "number",
+          "description": "Client satisfaction score for the operation."
+        }
+      },
+      "required": [
+        "id",
+        "solutionId",
+        "name",
+        "location",
+        "clientSatisfaction"
+      ]
+    },
+    "Issue": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Issue",
+      "type": "object",
+      "description": "Represents an issue or problem encountered during L&A claims management.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Issue entity."
+        },
+        "operationId": {
+          "type": "string",
+          "description": "Reference to Operation. (Relationship: Operation 1:N Issue)"
+        },
+        "description": {
+          "type": "string",
+          "description": "Description of the issue."
+        },
+        "resolution": {
+          "type": "string",
+          "description": "Description of the resolution for the issue."
+        },
+        "resolutionDate": {
+          "type": "string",
+          "description": "Date when the issue was resolved.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "operationId",
+        "description",
+        "resolution"
+      ]
+    },
+    "StrategicPlan": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "StrategicPlan",
+      "type": "object",
+      "description": "Represents a strategic plan for an account, generated by the application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the StrategicPlan entity."
+        },
+        "accountId": {
+          "type": "string",
+          "description": "Reference to Account. (Relationship: Account 1:N StrategicPlan)"
+        },
+        "generationDate": {
+          "type": "string",
+          "description": "Date when the strategic plan was generated.",
+          "format": "date-time"
+        },
+        "content": {
+          "type": "string",
+          "description": "The content of the strategic plan."
+        }
+      },
+      "required": [
+        "id",
+        "accountId",
+        "generationDate",
+        "content"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/accounts/{accountId}",
+        "definition": {
+          "entityName": "Account",
+          "schema": {
+            "$ref": "#/backend/entities/Account"
+          },
+          "description": "Stores account information.",
+          "params": [
+            {
+              "name": "accountId",
+              "description": "Unique identifier for the account."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/accounts/{accountId}/contacts/{contactId}",
+        "definition": {
+          "entityName": "Contact",
+          "schema": {
+            "$ref": "#/backend/entities/Contact"
+          },
+          "description": "Stores contacts associated with an account.",
+          "params": [
+            {
+              "name": "accountId",
+              "description": "Unique identifier for the account."
+            },
+            {
+              "name": "contactId",
+              "description": "Unique identifier for the contact."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/accounts/{accountId}/solutions/{solutionId}",
+        "definition": {
+          "entityName": "Solution",
+          "schema": {
+            "$ref": "#/backend/entities/Solution"
+          },
+          "description": "Stores solutions offered to a client.",
+          "params": [
+            {
+              "name": "accountId",
+              "description": "Unique identifier for the account."
+            },
+            {
+              "name": "solutionId",
+              "description": "Unique identifier for the solution."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/solutions/{solutionId}/operations/{operationId}",
+        "definition": {
+          "entityName": "Operation",
+          "schema": {
+            "$ref": "#/backend/entities/Operation"
+          },
+          "description": "Stores operations related to a solution.",
+          "params": [
+            {
+              "name": "solutionId",
+              "description": "Unique identifier for the solution."
+            },
+            {
+              "name": "operationId",
+              "description": "Unique identifier for the operation."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/operations/{operationId}/issues/{issueId}",
+        "definition": {
+          "entityName": "Issue",
+          "schema": {
+            "$ref": "#/backend/entities/Issue"
+          },
+          "description": "Stores issues encountered during operations.",
+          "params": [
+            {
+              "name": "operationId",
+              "description": "Unique identifier for the operation."
+            },
+            {
+              "name": "issueId",
+              "description": "Unique identifier for the issue."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/accounts/{accountId}/strategicPlans/{strategicPlanId}",
+        "definition": {
+          "entityName": "StrategicPlan",
+          "schema": {
+            "$ref": "#/backend/entities/StrategicPlan"
+          },
+          "description": "Stores strategic plans for an account.",
+          "params": [
+            {
+              "name": "accountId",
+              "description": "Unique identifier for the account."
+            },
+            {
+              "name": "strategicPlanId",
+              "description": "Unique identifier for the strategic plan."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to support the L&A Growth Accelerator application, focusing on account planning, solution showcasing, operational visualization, and strategic plan generation. The structure prioritizes authorization independence and simplifies security rules.\n\n**Authorization Independence:**\n\n*   The structure leverages path-based ownership for user-specific data and avoids relying on parent document data for authorization. Since there are no user-specific features, we will use a simple structure based on collections.\n\n**Structural Segregation:**\n\n*   Each collection is dedicated to a specific entity (Account, Contact, Solution, Operation, Issue, StrategicPlan), ensuring a homogeneous security posture within each collection.\n\n**Access Modeling:**\n\n*   Collections are used to store data related to accounts, contacts, solutions, operations, issues, and strategic plans.\n\n**QAPs Support:**\n\n*   The segregation of data into distinct collections simplifies list operations, as rules can be applied consistently to all documents within a collection.\n\n**Invariants Support:**\n\n*   Timestamps (e.g., generationDate in StrategicPlan) can be enforced through rules at the document level.\n\n**Specific Path Justifications:**\n\n*   `/accounts/{accountId}`: Stores account information.\n*   `/accounts/{accountId}/contacts/{contactId}`: Stores contacts associated with an account, reflecting the Account 1:N Contact relationship.\n*   `/accounts/{accountId}/solutions/{solutionId}`: Stores solutions offered to a client, reflecting the Account 1:N Solution relationship.\n*   `/solutions/{solutionId}/operations/{operationId}`: Stores operations related to a solution, reflecting the Solution 1:N Operation relationship.\n*   `/operations/{operationId}/issues/{issueId}`: Stores issues encountered during operations, reflecting the Operation 1:N Issue relationship.\n*   `/accounts/{accountId}/strategicPlans/{strategicPlanId}`: Stores strategic plans for an account, reflecting the Account 1:N StrategicPlan relationship."
+  }
+}
