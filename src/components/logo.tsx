@@ -9,17 +9,16 @@ export function Logo({ className }: { className?: string }) {
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"
-        strokeWidth="2"
+        strokeWidth="2.5"
         strokeLinecap="round"
         strokeLinejoin="round"
-        className="h-7 w-7 text-primary"
+        className="h-6 w-6 text-primary"
       >
-        <path d="M3 3v18h18" />
-        <path d="M18.7 8a6 6 0 0 0-8.4-8.4" />
-        <path d="M14.3 12.4a6 6 0 0 0-8.4-8.4" />
+        <path d="M12 5v14" />
+        <path d="M5 12h14" />
       </svg>
       <span className="font-headline text-lg font-semibold text-sidebar-foreground group-data-[collapsible=icon]/sidebar:hidden">
-        L&amp;A Growth
+        EXL
       </span>
     </Link>
   );
