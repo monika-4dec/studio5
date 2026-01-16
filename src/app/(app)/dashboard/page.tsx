@@ -18,6 +18,7 @@ import {
   Smile,
   TrendingUp,
   Zap,
+  Archive,
 } from 'lucide-react';
 import Link from 'next/link';
 
@@ -72,6 +73,12 @@ const features = [
     description: 'Reveal upsell opportunities and their financial impact with AI.',
     href: '/account-planning',
     icon: <Activity className="h-8 w-8 text-accent" />,
+  },
+  {
+    title: 'Saved Plans',
+    description: 'Review and manage your saved account plans.',
+    href: '/saved-plans',
+    icon: <Archive className="h-8 w-8 text-accent" />,
   },
   {
     title: 'EXL Solution Showcase',

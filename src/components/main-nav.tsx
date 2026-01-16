@@ -2,6 +2,7 @@
 
 import {
   Activity,
+  Archive,
   BarChart3,
   Database,
   FileText,
@@ -24,6 +25,7 @@ const navItems = [
   { href: '/dataset-upload', icon: Database, label: 'Dataset Uploader' },
   { href: '/data-insights', icon: PieChart, label: 'Data Insights' },
   { href: '/account-planning', icon: Activity, label: 'Account Planning' },
+  { href: '/saved-plans', icon: Archive, label: 'Saved Plans' },
   { href: '/solution-showcase', icon: Presentation, label: 'Solution Showcase' },
   { href: '/operational-visualization', icon: BarChart3, label: 'Operational Viz' },
 ];
