@@ -13,7 +13,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { Loader2, TrendingUp, Wand2 } from 'lucide-react';
+import { Loader2, TrendingUp, Wand2, Save } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Skeleton } from '@/components/ui/skeleton';
 
@@ -58,6 +58,16 @@ export function AccountPlanningClient() {
 
     setResult(resultData);
     setLoading(false);
+  };
+  
+  const handleSave = () => {
+    const data = form.getValues();
+    // This is where Firebase logic would go.
+    console.log("Saving data:", data);
+    toast({
+      title: "Plan Saved (simulation)",
+      description: "This feature is being developed. Data is not yet persisted.",
+    });
   };
 
   const chartData = result?.upsellOpportunities.map(opp => ({
@@ -129,10 +139,16 @@ export function AccountPlanningClient() {
                   </FormItem>
                 )}
               />
-              <Button type="submit" disabled={loading}>
-                {loading ? <Loader2 className="animate-spin" /> : <Wand2 />}
-                Generate Opportunities
-              </Button>
+              <div className="flex items-center gap-4">
+                <Button type="submit" disabled={loading}>
+                  {loading ? <Loader2 className="animate-spin" /> : <Wand2 />}
+                  Generate Opportunities
+                </Button>
+                <Button type="button" variant="outline" onClick={handleSave}>
+                  <Save />
+                  Save Plan
+                </Button>
+              </div>
             </form>
           </Form>
         </CardContent>

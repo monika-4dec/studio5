@@ -3,6 +3,7 @@
 import {
   Activity,
   BarChart3,
+  Database,
   FileText,
   LayoutDashboard,
   Presentation,
@@ -22,6 +23,7 @@ const navItems = [
   { href: '/solution-showcase', icon: Presentation, label: 'Solution Showcase' },
   { href: '/operational-visualization', icon: BarChart3, label: 'Operational Viz' },
   { href: '/strategic-plan', icon: FileText, label: 'Strategic Plan' },
+  { href: '/dataset-upload', icon: Database, label: 'Dataset Uploader' },
 ];
 
 export function MainNav() {
