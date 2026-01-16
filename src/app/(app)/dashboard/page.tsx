@@ -9,7 +9,6 @@ import {
 import {
   Activity,
   ArrowRight,
-  BarChart3,
   Database,
   DollarSign,
   FileText,
@@ -85,12 +84,6 @@ const features = [
     description: 'Generate and demo custom end-to-end EXL solutions.',
     href: '/solution-showcase',
     icon: <Presentation className="h-8 w-8 text-accent" />,
-  },
-  {
-    title: 'Operational Visualization',
-    description: 'Visualize ops, satisfaction, and issue resolution workflows.',
-    href: '/operational-visualization',
-    icon: <BarChart3 className="h-8 w-8 text-accent" />,
   },
 ];
 

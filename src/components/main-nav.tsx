@@ -3,7 +3,6 @@
 import {
   Activity,
   Archive,
-  BarChart3,
   Database,
   FileText,
   LayoutDashboard,
@@ -27,7 +26,6 @@ const navItems = [
   { href: '/account-planning', icon: Activity, label: 'Account Planning' },
   { href: '/saved-plans', icon: Archive, label: 'Saved Plans' },
   { href: '/solution-showcase', icon: Presentation, label: 'Solution Showcase' },
-  { href: '/operational-visualization', icon: BarChart3, label: 'Operational Viz' },
 ];
 
 export function MainNav() {
